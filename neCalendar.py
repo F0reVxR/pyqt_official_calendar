@@ -1,7 +1,7 @@
 import sys
-import datetime #импорт
+import calendar
+import datetime
 from PyQt6.QtCore import Qt
-from functools import partial
 from PyQt6.QtWidgets import (QApplication, QButtonGroup, QRadioButton, QTextEdit, QWidget, QVBoxLayout, QHBoxLayout,
                              QLineEdit, QPushButton, QListWidget, QListWidgetItem,
                              QProgressBar, QLabel, QMessageBox, QGridLayout)
@@ -15,16 +15,18 @@ listWidget = QListWidget()
 lineEdit = QLineEdit()
 pushButton = QPushButton()
 
- 
-today = datetime.date.today().weekday()
-todayMonth = datetime.date.today().month
-todayYear = datetime.date.today().year
-monthDict = {0: 31, 1: 31, 2: 28, 3: 31, 4: 30, 5: 31, 6: 30, 7: 31, 8: 31, 9: 30, 10: 31, 11: 30, 12: 31}
-
-startMonth = [i for i in range(monthDict.get((todayMonth - 1)) - today + 1, monthDict.get((todayMonth - 1)) + 1)]
+now = datetime.date.today()
+todayMonth = now.month
+todayYear = now.year
+firstWeekday = datetime.date(todayYear, todayMonth, 1).weekday()
+febDays = 29 if calendar.isleap(todayYear) else 28
+monthDict = {
+    0: 31, 1: 31, 2: febDays, 3: 31, 4: 30, 5: 31,
+    6: 30, 7: 31, 8: 31, 9: 30, 10: 31, 11: 30, 12: 31
+}
+startMonth = [i for i in range(monthDict.get(todayMonth - 1) - firstWeekday + 1, monthDict.get(todayMonth - 1) + 1)]
 midMonth = [i for i in range(1, monthDict.get(todayMonth) + 1)]
-endMonth = [i for i in range(1, 43 -  len(startMonth) - len(midMonth))]
-
+endMonth = [i for i in range(1, 43 - len(startMonth) - len(midMonth))]
 buttonList = startMonth + midMonth + endMonth
 
 labelList = ['ПН', 'ВТ', 'СР', 'ЧТ', 'ПТ', 'СБ', 'ВС']
@@ -44,7 +46,7 @@ for i in range(0, len(buttonList)):
     def check(dateButton):
         return dateButton
     buttonGroup.addButton(dateButton)
-    if i < today or i >= len(startMonth) + len(midMonth):
+    if i < firstWeekday or i >= len(startMonth) + len(midMonth):
         dateButton.setEnabled(False)
     grid.addWidget(dateButton, i // 7 + 1, i % 7)
 
