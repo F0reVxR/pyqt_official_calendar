@@ -33,9 +33,15 @@ midMonth = [i for i in range(1, monthDict.get(todayMonth) + 1)]
 endMonth = [i for i in range(1, 43 - len(startMonth) - len(midMonth))]
 buttonList = startMonth + midMonth + endMonth
 
-def changeMonthsYears(delta: 0 = int):
+def changeMonthsYears(delta:int):
     global todayMonth, todayYear
     todayMonth += delta
+    if todayMonth == 0:
+        todayMonth = 12
+        todayYear -= 1
+    if todayMonth == 13:
+        todayMonth = 1
+        todayYear += 1
     return f'{MONTHS[todayMonth%12]}, {todayYear}'
 
 labelMonthYear.setText(changeMonthsYears(0))
