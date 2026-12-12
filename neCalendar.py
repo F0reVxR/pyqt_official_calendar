@@ -14,28 +14,38 @@ grid = QGridLayout()
 listWidget = QListWidget()
 lineEdit = QLineEdit()
 pushButton = QPushButton()
+labelMonthYear = QLabel()
+leftButton, rightButton = QPushButton(), QPushButton()
 
 now = datetime.date.today()
 todayMonth = now.month
 todayYear = now.year
+state = (todayMonth, todayYear)
 firstWeekday = datetime.date(todayYear, todayMonth, 1).weekday()
 febDays = 29 if calendar.isleap(todayYear) else 28
 monthDict = {
     0: 31, 1: 31, 2: febDays, 3: 31, 4: 30, 5: 31,
     6: 30, 7: 31, 8: 31, 9: 30, 10: 31, 11: 30, 12: 31
 }
+MONTHS = ['Декабрь', 'Январь', 'Февраль', 'Март', 'Апрель', 'Май', 'Июнь', 'Июль', 'Август', 'Сентябрь', 'Октябрь', 'Ноябрь', 'Декабрь']
 startMonth = [i for i in range(monthDict.get(todayMonth - 1) - firstWeekday + 1, monthDict.get(todayMonth - 1) + 1)]
 midMonth = [i for i in range(1, monthDict.get(todayMonth) + 1)]
 endMonth = [i for i in range(1, 43 - len(startMonth) - len(midMonth))]
 buttonList = startMonth + midMonth + endMonth
 
+def changeMonthsYears(delta: 0 = int):
+    global todayMonth, todayYear
+    todayMonth += delta
+    return f'{MONTHS[todayMonth%12]}, {todayYear}'
+
+labelMonthYear.setText(changeMonthsYears(0))
 labelList = ['ПН', 'ВТ', 'СР', 'ЧТ', 'ПТ', 'СБ', 'ВС']
 buttonGroup = QButtonGroup(root)
 
 for k in range(0, len(labelList)):
     labelDate = QLabel()
     labelDate.setText(labelList[k])
-    grid.addWidget(labelDate, 0, k)
+    grid.addWidget(labelDate, 1, k)
 
 listButtons = []
 
@@ -48,16 +58,21 @@ for i in range(0, len(buttonList)):
     buttonGroup.addButton(dateButton)
     if i < firstWeekday or i >= len(startMonth) + len(midMonth):
         dateButton.setEnabled(False)
-    grid.addWidget(dateButton, i // 7 + 1, i % 7)
+    grid.addWidget(dateButton, i // 7 + 2, i % 7)
 
 pushButton.setText('Добавить задачу')
 pushButton.clicked.connect(lambda: func.saveTextAndWriteIntoListWidget(lineEdit, buttonGroup.checkedButton()))
 pushButton.clicked.connect(lambda: func.getInformationFromCsv(buttonGroup.checkedButton(), listWidget))
+leftButton.clicked.connect(lambda: labelMonthYear.setText(changeMonthsYears(-1)))
+rightButton.clicked.connect(lambda: labelMonthYear.setText(changeMonthsYears(1)))
 
+grid.addWidget(leftButton, 0, 0)
+grid.addWidget(labelMonthYear, 0, 3)
+grid.addWidget(rightButton, 0, 6)
 
-grid.addWidget(listWidget, 7, 0, 3, 7)
-grid.addWidget(lineEdit, 10, 0, 1, 5)
-grid.addWidget(pushButton, 10, 5, 1, 2)
+grid.addWidget(listWidget, 8, 0, 3, 7)
+grid.addWidget(lineEdit, 11, 0, 1, 5)
+grid.addWidget(pushButton, 11, 5, 1, 2)
 root.resize(400, 400)
 root.setLayout(grid)
 
