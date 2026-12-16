@@ -7,6 +7,19 @@ from PyQt6.QtWidgets import (QApplication, QButtonGroup, QWidget,
                              QLineEdit, QPushButton, QListWidget, 
                              QLabel, QGridLayout, QAbstractButton)
 
+QSS = """
+QWidget { background: #1e1f22; color: #e6e6e6; font-size: 13px; }
+QLineEdit { background: #2b2d30; border: 1px solid #3d3f43; border-radius: 6px; padding: 6px 8px; }
+QLineEdit:focus { border: 1px solid #3d7ebf; }
+QPushButton { background: #2b2d30; border: 1px solid #3d3f43; border-radius: 6px; padding: 6px 14px; }
+QPushButton:hover { background: #34373b; }
+QPushButton#primary { background: #3d7ebf; border: none; color: white; font-weight: 600; }
+QListWidget { background: #26282b; alternate-background-color: #2b2d30;
+              border: 1px solid #3d3f43; border-radius: 6px; padding: 4px; }
+QListWidget::item { padding: 6px; }
+QListWidget::item:selected { background: #3d7ebf; color: white; }
+"""
+
 class Functions:
     
     @staticmethod
@@ -40,7 +53,6 @@ class Calendariev(QWidget):
 
     def __init__(self):
         super().__init__()
-
         self.root = QWidget()
         self.grid = QGridLayout()
         self.listWidget = QListWidget()
@@ -145,11 +157,13 @@ class Calendariev(QWidget):
         self.grid.addWidget(self.pushButton, 11, 5, 1, 2)
 
     def rootConfig(self):
-        self.resize(400, 400)
+        self.resize(600, 500)
         self.setLayout(self.grid)
 
 def main():
     app = QApplication(sys.argv)
+    app.setStyle("Fusion")
+    app.setStyleSheet(QSS)
     window = Calendariev()
     window.show()
     sys.exit(app.exec())
