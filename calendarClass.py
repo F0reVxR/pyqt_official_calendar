@@ -3,6 +3,8 @@ import sys
 import pandas as pd
 import calendar
 import datetime
+from PyQt6.QtCore import QUrl
+from PyQt6.QtMultimedia import QSoundEffect
 from PyQt6.QtWidgets import (QApplication, QButtonGroup, QWidget, 
                              QLineEdit, QPushButton, QListWidget, 
                              QLabel, QGridLayout, QAbstractButton)
@@ -53,6 +55,15 @@ class Calendariev(QWidget):
 
     def __init__(self):
         super().__init__()
+
+        self.click_sound = QSoundEffect()
+
+        base_dir = os.path.dirname(os.path.abspath("calendarClass.py"))
+        sound_path = os.path.join(base_dir, "LockChime.wav")
+
+        self.click_sound.setSource(QUrl.fromLocalFile(sound_path))
+        self.click_sound.setVolume(0.8)
+
         self.root = QWidget()
         self.grid = QGridLayout()
         self.listWidget = QListWidget()
@@ -60,6 +71,10 @@ class Calendariev(QWidget):
         self.pushButton = QPushButton()
         self.labelMonthYear = QLabel()
         self.leftButton, self.rightButton = QPushButton(), QPushButton()
+
+        self.pushButton.clicked.connect(self.clicked_sound)
+        self.leftButton.clicked.connect(self.clicked_sound)
+        self.rightButton.clicked.connect(self.clicked_sound)
 
         self.MONTHS = ['Декабрь', 'Январь', 'Февраль', 'Март', 'Апрель', 'Май', 'Июнь', 'Июль', 'Август', 'Сентябрь', 'Октябрь', 'Ноябрь', 'Декабрь']
         self.LABELLIST = ['ПН', 'ВТ', 'СР', 'ЧТ', 'ПТ', 'СБ', 'ВС']
@@ -82,6 +97,9 @@ class Calendariev(QWidget):
         self.rebuildGrid()
         self.gridConfig()
         self.rootConfig()
+
+    def clicked_sound(self):
+        self.click_sound.play()
 
     def changeMonthsYears(self, delta:int):
         self.todayMonth += delta
@@ -114,6 +132,7 @@ class Calendariev(QWidget):
         for i in range(0, len(buttonList)):
             dateButton = QPushButton(str(buttonList[i]))
             dateButton.setCheckable(True)
+            dateButton.clicked.connect(self.clicked_sound)
             self.buttonGroup.addButton(dateButton)
             if i < len(startMonth) or i >= len(startMonth) + len(midMonth):
                 dateButton.setEnabled(False)
